@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-01
+Title: Trolley witness statement
+Category: Witness
+Time: 2026-03-14 21:40
+Status: Unverified
+
+Witness W-1: I saw an unfamiliar service trolley near the East Corridor at about 21:40. I did not see what it carried.

@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-15
+Title: Chain of custody record
+Category: Physical evidence
+Time: 2026-03-15 09:30
+Status: Incomplete
+
+The Painting Frame was bagged at 09:30. No receiving signature is recorded.

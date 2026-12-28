@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-11
+Title: Floor plan and camera metadata
+Category: Other
+Time: 2026-03-01 09:00
+Status: Verified
+
+Gallery B connects to the Loading Bay through the East Corridor and Service Door. Camera C-4 covers only the East Corridor.

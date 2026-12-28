@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-04
+Title: Anonymized medical note
+Category: Medical
+Time: 2026-03-15 10:00
+Status: Verified
+
+Staff S-03 has a minor wrist strain. No cause recorded.

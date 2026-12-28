@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-06
+Title: Fingerprint comparison
+Category: Fingerprint
+Time: 2026-03-16 15:00
+Status: Inconclusive
+
+Partial print on the Painting Frame. Insufficient detail for comparison.

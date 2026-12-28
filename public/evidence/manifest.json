@@ -1,0 +1,156 @@
+{
+  "records": [
+    {
+      "id": "E-01",
+      "title": "Trolley witness statement",
+      "category": "Witness",
+      "time": "2026-03-14 21:40",
+      "status": "Unverified",
+      "file": "E-01.txt"
+    },
+    {
+      "id": "E-02",
+      "title": "CCTV interruption summary",
+      "category": "CCTV",
+      "time": "2026-03-14 21:32",
+      "status": "Verified",
+      "file": "E-02.txt"
+    },
+    {
+      "id": "E-03",
+      "title": "Building access log",
+      "category": "Access log",
+      "time": "2026-03-14 21:30",
+      "status": "Verified",
+      "file": "E-03.txt"
+    },
+    {
+      "id": "E-04",
+      "title": "Anonymized medical note",
+      "category": "Medical",
+      "time": "2026-03-15 10:00",
+      "status": "Verified",
+      "file": "E-04.txt"
+    },
+    {
+      "id": "E-05",
+      "title": "Fibre comparison",
+      "category": "Forensic",
+      "time": "2026-03-16 12:00",
+      "status": "Inconclusive",
+      "file": "E-05.txt"
+    },
+    {
+      "id": "E-06",
+      "title": "Fingerprint comparison",
+      "category": "Fingerprint",
+      "time": "2026-03-16 15:00",
+      "status": "Inconclusive",
+      "file": "E-06.txt"
+    },
+    {
+      "id": "E-07",
+      "title": "Inventory status record",
+      "category": "Inventory",
+      "time": "2026-03-14 18:00",
+      "status": "Verified",
+      "file": "E-07.txt"
+    },
+    {
+      "id": "E-08",
+      "title": "Staff messages",
+      "category": "Communication",
+      "time": "2026-03-14 20:55",
+      "status": "Unverified",
+      "file": "E-08.txt"
+    },
+    {
+      "id": "E-09",
+      "title": "Alarm report",
+      "category": "Security",
+      "time": "2026-03-14 21:45",
+      "status": "Verified",
+      "file": "E-09.txt"
+    },
+    {
+      "id": "E-10",
+      "title": "Parking record",
+      "category": "Location",
+      "time": "2026-03-14 21:50",
+      "status": "Unverified",
+      "file": "E-10.txt"
+    },
+    {
+      "id": "E-11",
+      "title": "Floor plan and camera metadata",
+      "category": "Other",
+      "time": "2026-03-01 09:00",
+      "status": "Verified",
+      "file": "E-11.txt"
+    },
+    {
+      "id": "E-13",
+      "title": "Environmental observation",
+      "category": "Other",
+      "time": "2026-03-14 21:00",
+      "status": "Verified",
+      "file": "E-13.txt"
+    },
+    {
+      "id": "E-14",
+      "title": "Staff duty roster",
+      "category": "Other",
+      "time": "2026-03-14 09:00",
+      "status": "Verified",
+      "file": "E-14.txt"
+    },
+    {
+      "id": "E-15",
+      "title": "Chain of custody record",
+      "category": "Physical evidence",
+      "time": "2026-03-15 09:30",
+      "status": "Incomplete",
+      "file": "E-15.txt"
+    },
+    {
+      "id": "E-12",
+      "title": "Initial incident report",
+      "category": "Other",
+      "time": "2026-03-14 23:10",
+      "status": "Incomplete",
+      "file": "E-12.txt"
+    }
+  ],
+  "relationships": [
+    {
+      "a": "E-02",
+      "b": "E-11",
+      "type": "doc",
+      "why": "E-11 states C-4 covers the corridor in E-02."
+    },
+    {
+      "a": "E-03",
+      "b": "E-09",
+      "type": "doc",
+      "why": "Both record the Service Door."
+    },
+    {
+      "a": "E-07",
+      "b": "E-12",
+      "type": "amb",
+      "why": "E-12 cites 21:15 and 22:15; only times after 18:00 are consistent with E-07."
+    },
+    {
+      "a": "E-01",
+      "b": "E-12",
+      "type": "amb",
+      "why": "A 21:15 disappearance would precede the 21:40 trolley sighting."
+    },
+    {
+      "a": "E-01",
+      "b": "E-05",
+      "type": "weak",
+      "why": "Fibre matches trolley padding but also common textiles. The trolley is not identified."
+    }
+  ]
+}

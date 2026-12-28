@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHERLOCK X</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Playfair+Display:wght@700;900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090d;--card:#171b25;--red:#e53946;--cy:#00d5e8;--am:#f2b84b;--tx:#f3f4f6;--mu:#858b98}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 'Courier Prime',monospace}
+h1,h2,h3,button,nav{font-family:Oswald,Impact,sans-serif;letter-spacing:.02em}
+button,select,input,textarea{font-size:14px;background:var(--card);color:var(--tx);border:1px solid #333a4a;padding:8px 14px}
+button{cursor:pointer}button:hover,button.on{border-color:var(--red);box-shadow:0 0 10px #e5394655}
+#land{min-height:100vh;padding:8vh 7vw;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 60px),radial-gradient(at 75% 40%,#3a0c12,var(--bg) 65%)}
+#land h1{font-size:clamp(64px,13vw,170px);line-height:.95;margin:0}
+.tape{position:absolute;bottom:9%;left:-10%;width:130%;transform:rotate(-7deg);background:#7d141d;padding:6px;white-space:nowrap;animation:t 30s linear infinite alternate}
+@keyframes t{to{left:-25%}}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:2px solid var(--red);align-items:center}
+main{padding:20px;max-width:1200px;margin:auto}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.c{background:var(--card);border:1px solid #2a3040;padding:14px;margin-bottom:12px}.grid .c{margin:0}
+.c[data-e]{cursor:pointer}.c[data-e]:hover{border-color:var(--red)}
+.mu{color:var(--mu)}.am{color:var(--am)}.cy{color:var(--cy)}
+#wall{height:68vh;width:100%;border:1px solid #333;touch-action:none;overflow:hidden}
+textarea,input[type=text]{width:100%;margin:5px 0}
+.bar{height:12px;background:var(--red)}
+[hidden]{display:none!important}
+@media print{nav,button{display:none}body{background:#fff;color:#000}.c{background:#fff}}
+@media(prefers-reduced-motion:reduce){.tape{animation:none}}
+</style></head><body>
+<section id="land">
+<p class="cy">● Investigation system online</p>
+<h1>SHERLOCK<br>X</h1><h2>Connect the clues. Decode the incident.</h2>
+<p>AI-assisted crime investigation and evidence intelligence.<br>Fictional cases only. It never judges guilt.</p>
+<button id="start">Initialize investigation</button>
+<div class="tape">/// EVIDENCE INGESTION /// CASE CMX-2026-001 /// HUMAN REVIEW REQUIRED /// CONNECT THE CLUES /// EVIDENCE INGESTION /// HUMAN REVIEW REQUIRED ///</div>
+</section>
+<div id="app" hidden><nav></nav><main></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// id,title,category,time,status,document,[H1,H2,H3],correlation group
+const SEED=[
+['E-01','Trolley witness statement','Witness','2026-03-14 21:40','Unverified','Witness W-1: I saw an unfamiliar service trolley near the East Corridor at about 21:40. I did not see what it carried.',[1,1,0]],
+['E-02','CCTV interruption summary','CCTV','2026-03-14 21:32','Verified','Camera C-4 covering the East Corridor recorded no frames from 21:32 to 21:38. Cause not established.',[0,1,0],'cam'],
+['E-03','Building access log','Access log','2026-03-14 21:30','Verified','Authorized badge of Staff S-07 opened the Service Door at 21:30.',[2,-1,0]],
+['E-04','Anonymized medical note','Medical','2026-03-15 10:00','Verified','Staff S-03 has a minor wrist strain. No cause recorded.',[0,0,0]],
+['E-05','Fibre comparison','Forensic','2026-03-16 12:00','Inconclusive','A blue fibre on the Painting Frame is consistent with trolley padding, and with many common textiles.',[1,0,0]],
+['E-06','Fingerprint comparison','Fingerprint','2026-03-16 15:00','Inconclusive','Partial print on the Painting Frame. Insufficient detail for comparison.',[0,0,0]],
+['E-07','Inventory status record','Inventory','2026-03-14 18:00','Verified','The Painting was verified present in Gallery B at 18:00.',[0,0,-2]],
+['E-08','Staff messages','Communication','2026-03-14 20:55','Unverified','S-07: move it after the event. S-03: which event, tonight or Friday? No reply recorded.',[1,0,1]],
+['E-09','Alarm report','Security','2026-03-14 21:45','Verified','Service Door alarm log shows no forced entry and no alarm between 20:00 and 23:00.',[1,-1,0]],
+['E-10','Parking record','Location','2026-03-14 21:50','Unverified','An authorized vehicle left the Loading Bay at 21:50. Driver not recorded.',[1,0,0]],
+['E-11','Floor plan and camera metadata','Other','2026-03-01 09:00','Verified','Gallery B connects to the Loading Bay through the East Corridor and Service Door. Camera C-4 covers only the East Corridor.',[0,0,0],'cam'],
+["E-13", "Environmental observation", "Other", "2026-03-14 21:00", "Verified", "Heavy rain was recorded near the Loading Bay from 21:00 to 22:00.", [0, 0, 0]],
+["E-14", "Staff duty roster", "Other", "2026-03-14 09:00", "Verified", "S-07 rostered 18:00 to 23:00. S-03 rostered 14:00 to 20:00.", [0, 0, 0]],
+["E-15", "Chain of custody record", "Physical evidence", "2026-03-15 09:30", "Incomplete", "The Painting Frame was bagged at 09:30. No receiving signature is recorded.", [0, 0, 0]],
+['E-12','Initial incident report','Other','2026-03-14 23:10','Incomplete','The Painting was reported missing from Gallery B at 22:15. A second entry says it was noticed missing at 21:15.',[0,0,1]]
+].map(a=>({id:a[0],title:a[1],cat:a[2],time:a[3],status:a[4],doc:a[5],w:a[6],g:a[7]}));
+// documented (cyan), unresolved (amber), weak (grey)
+const LINKS=[['E-02','E-11','doc','E-11 states C-4 covers the corridor in E-02.'],['E-03','E-09','doc','Both record the Service Door.'],['E-07','E-12','amb','E-12 cites 21:15 and 22:15; only times after 18:00 are consistent with E-07.'],['E-01','E-12','amb','A 21:15 disappearance would precede the 21:40 trolley sighting.'],['E-01','E-05','weak','Fibre matches trolley padding but also common textiles. The trolley is not identified.']];
+const ENT=['Painting','Gallery B','East Corridor','Service Door','Loading Bay','trolley','C-4','S-07','S-03','W-1'];
+let ev=SEED,view='Overview',pick=null,two=false,hide={},stop=0;
+try{ev=JSON.parse(localStorage.tx).demo.ev}catch(e){}
+const ents=e=>ENT.filter(x=>e.doc.toLowerCase().includes(x.toLowerCase()));
+function links(){const has=id=>ev.some(e=>e.id==id),L=LINKS.filter(l=>has(l[0])&&has(l[1])).map(l=>({a:l[0],b:l[1],t:l[2],why:l[3]}));
+ev.forEach((a,i)=>ev.slice(i+1).forEach(b=>{const s=ents(a).filter(x=>ents(b).includes(x));if(s.length&&!L.some(l=>l.a==a.id&&l.b==b.id))L.push({a:a.id,b:b.id,t:'inf',why:'Both mention '+s.join(', ')+'. Relationship needs verification.'})}));return L}
+const COL={doc:'#00d5e8',inf:'#e53946',amb:'#f2b84b',weak:'#858b98'},NAME={doc:'Documented',inf:'Shared mention',amb:'Contradiction / unresolved',weak:'Weak'};
+const H=['H1: Removed during an authorized operation','H2: Removed through unauthorized access','H3: Inventory or reporting timeline error'];
+function score(){return H.map((h,i)=>{const best={};ev.forEach(e=>{const v=(e.w||[0,0,0])[i]*(e.status=='Verified'?1:e.status=='Inconclusive'?.25:.5),k=(e.g||e.id)+(v<0?'-':'+');if(v&&(!best[k]||Math.abs(v)>Math.abs(best[k].v)))best[k]={v,id:e.id}});const a=Object.values(best),p=a.filter(x=>x.v>0),n=a.filter(x=>x.v<0),sum=l=>l.reduce((s,x)=>s+Math.abs(x.v),0);return{h,p,n,s:Math.round(100*(sum(p)+1)/(sum(p)+sum(n)+2))}})}
+const cite=l=>l.map(x=>x.id+' ('+(x.v>0?'+':'')+x.v+')').join(', ')||'none';
+const hyp=()=>score().map(r=>`<div class="c"><h3>${r.h}</h3><div class="bar" style="width:${r.s}%"></div><p>Heuristic support ${r.s}/100 (not a probability)</p><p class="cy">Supports: ${cite(r.p)}</p><p class="am">Contradicts: ${cite(r.n)}</p></div>`).join('')+'<p class="mu">Score = (support + 1) ÷ (support + contradiction + 2). Verified counts 1×, unverified or incomplete 0.5×, inconclusive 0.25×. Correlated records count once. Weights are illustrative assumptions.</p>';
+const timeline=()=>[...ev].sort((a,b)=>a.time.localeCompare(b.time)).map(e=>`<div class="c" data-e="${e.id}" style="border-left:4px ${e.status=='Verified'?'solid var(--cy)':'dashed var(--am)'}">${esc(e.time||'Time unknown')} <b>${e.id}</b> ${esc(e.title)} <span class="mu">${e.status}</span></div>`).join('');
+const list=f=>ev.filter(f).map(e=>`<li>${esc(e.doc)} [${e.id}]</li>`).join('');
+function narrative(){const has=(...i)=>i.every(x=>ev.some(e=>e.id==x));return `<div class="c"><h3>Established observations</h3><ul>${list(e=>e.status=='Verified')}</ul><h3>Possible sequence A</h3><p>${has('E-03','E-01','E-10')?'An authorized entry [E-03], then a trolley sighting [E-01], then a vehicle departure [E-10]. Nothing shows these involve the painting.':'Insufficient evidence.'}</p><h3>Alternative sequence B</h3><p>${has('E-02','E-12')?'The camera gap [E-02] may coincide with removal; alternatively the times in the report [E-12] may be wrong. Neither is established.':'Insufficient evidence.'}</p><h3>Contradictions</h3><ul>${links().filter(l=>l.t=='amb').map(l=>`<li>${l.why} [${l.a}, ${l.b}]</li>`).join('')}</ul><h3>Unconfirmed or unknown</h3><ul>${list(e=>e.status!='Verified')}</ul><h3>Needed next</h3><p>Correct incident time, cause of any camera gap, trolley identification and driver record.</p></div>`}
+function ask(q){q=q.toLowerCase();if(/contradic|time|inconsist|galat/.test(q))return links().filter(l=>l.t=='amb').map(l=>`${l.why} [${l.a}, ${l.b}]`).join(' ');const k=q.split(/\W+/).filter(w=>w.length>2&&!/^(the|what|which|who|kya|hai|about)$/.test(w)),r=ev.filter(e=>k.some(w=>(e.title+e.doc).toLowerCase().includes(w)));return r.length?r.slice(0,4).map(e=>`${e.doc} [${e.id}]`).join(' '):'The evidence does not establish an answer.'}
+const detail=()=>{const e=ev.find(x=>x.id==pick);if(e)return `<div class="c"><h3>${e.id} ${esc(e.title)}</h3><p>${esc(e.doc)}</p>${e.hash?`<p class="mu">SHA-256 (integrity only, not authentication): ${e.hash}<br>Custody: ${esc(e.log.join("; "))}</p>`:""}<p class="mu">${esc(e.cat)}, ${esc(e.time)}, ${e.status}. Entities: ${ents(e).join(', ')||'none found'}</p>${links().filter(l=>l.a==pick||l.b==pick).map(l=>`<div style="color:${COL[l.t]}">${l.a} ↔ ${l.b}: ${esc(l.why)}</div>`).join('')}</div>`;return pick?`<div class="c">${esc(pick)}</div>`:''};
+const V={
+Overview:()=>`<h2>${esc((DB[cur]||DEMO).name)} (${esc((DB[cur]||DEMO).id)})</h2><p>${esc((DB[cur]||DEMO).desc)} ${esc((DB[cur]||DEMO).loc||'')} ${esc((DB[cur]||DEMO).date||'')}</p><div class="grid"><div class="c"><h2>${ev.length}</h2>evidence records</div><div class="c"><h2>${ev.filter(e=>e.status=='Verified').length}</h2>verified</div><div class="c"><h2>${links().filter(l=>l.t=='amb').length}</h2>unresolved contradictions</div></div>`,
+'Evidence lab':()=>`<div class="c"><h3>Add evidence</h3><input type="file" id="file" accept=".txt,.csv,.json,.pdf,.docx,.png,.jpg,.jpeg"><p class="mu">Review and correct the extracted text before accepting. Scanned PDFs need to be uploaded as images.</p><input type="text" id="ti" placeholder="Title"><input type="text" id="tm" placeholder="YYYY-MM-DD HH:MM (leave blank if unknown)"><textarea id="doc" rows="4" placeholder="Document text"></textarea>${[1,2,3].map(i=>`<label>H${i} <select id="w${i}"><option value="0">neutral</option><option value="1">supports</option><option value="-1">contradicts</option></select></label> `).join('')}<select id="cat">${["Witness","Medical","Forensic","Fingerprint","CCTV","Communication","Access log","Physical evidence","Inventory","Location","Other"].map(c=>`<option>${c}</option>`).join("")}</select><p id="pre" class="cy"></p><button id="add">Accept as unverified</button></div>${detail()}<div class="grid">${ev.map(e=>`<div class="c" data-e="${e.id}"><b>${e.id}</b> <span class="mu">${e.status}</span><br>${esc(e.title)}</div>`).join('')}</div>`,
+'Evidence wall':()=>`<p>${Object.keys(COL).map(k=>`<button data-t="${k}" class="${hide[k]?'':'on'}" style="color:${COL[k]}">${NAME[k]}</button>`).join(' ')} <button id="two">${two?'3D wall':'List view'}</button> <button id="reset">Reset camera</button></p><p class="mu">Drag to orbit, scroll to zoom, click a card or thread.</p>${two?links().filter(l=>!hide[l.t]).map(l=>`<div style="color:${COL[l.t]}">${l.a} ↔ ${l.b}: ${esc(l.why)}</div>`).join(''):'<div id="wall"></div>'}<div id="info">${detail()}</div>`,
+Hypotheses:hyp,
+Timeline:()=>timeline()+'<button id="gen">Generate incident narrative</button><button id="ai">Draft with Groq</button><div id="nar"></div>',
+Report:()=>`<p class="am">Automatically generated investigative support material. Human review required.</p><button id="json">Export JSON</button> <button onclick="print()">Save as PDF</button>${V.Overview()}<h2>Evidence and provenance</h2>${ev.map(e=>`<p><b>${e.id}</b> ${esc(e.title)} (${e.status}): ${esc(e.doc)}</p>`).join('')}<h2>Relationships</h2>${links().map(l=>`<div>${l.a} ↔ ${l.b} (${NAME[l.t]}): ${esc(l.why)}</div>`).join('')}<h2>Timeline</h2>${timeline()}<h2>Hypotheses</h2>${hyp()}<h2>Narrative</h2>${narrative()}`,
+'Ask X':()=>`<div class="c"><p>Keyword search over the case (English or Hinglish keywords).</p><input type="text" id="q" placeholder="Which records have inconsistent times?"><button id="go">Ask</button><p id="ans"></p></div>`};
+function render(){cancelAnimationFrame(stop);$('nav').innerHTML='<b>SHERLOCK X</b>'+Object.keys(V).map(k=>`<button data-v="${k}" class="${k==view?'on':''}">${k}</button>`).join('')+'<button id="demo">Reload demo case</button>';$('main').innerHTML=V[view]();if(view=='Evidence wall'&&!two)wall()}
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return new THREE.CanvasTexture(c)}
+function wall(){const box=$('#wall');if(!window.THREE){box.textContent='3D library did not load. Use List view.';return}
+let R;try{R=new THREE.WebGLRenderer({antialias:true})}catch(e){box.textContent='WebGL unavailable. Use List view.';return}
+const W=box.clientWidth,Ht=box.clientHeight,S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,W/Ht,.1,200);R.setSize(W,Ht);box.appendChild(R.domElement);S.background=new THREE.Color('#0d0907');
+S.add(new THREE.AmbientLight(0xffffff,.55));const lamp=new THREE.PointLight(0xffb060,1.1,60);lamp.position.set(8,4,8);S.add(lamp);
+const cols=4,rows=Math.ceil(ev.length/cols),bh=rows*3.6+1;
+const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);S.add(m);return m};
+add(new THREE.BoxGeometry(19,bh+.6,.3),new THREE.MeshStandardMaterial({color:'#2b180c'}),0,0,-.3);
+add(new THREE.PlaneGeometry(18.4,bh),new THREE.MeshStandardMaterial({map:tex(512,512,g=>{g.fillStyle='#8a6038';g.fillRect(0,0,512,512);for(let i=0;i<6000;i++){g.fillStyle=i%2?'#6e4a29':'#a67a4c';g.fillRect(Math.random()*512,Math.random()*512,3,2)}})}),0,0,-.1);
+const pos={},hit=[];ev.forEach((e,i)=>{const x=(i%cols-1.5)*4.4+(i%3-1)*.25,y=((rows-1)/2-Math.floor(i/cols))*3.6+(i%2)*.3;
+const m=add(new THREE.PlaneGeometry(2.6,3),new THREE.MeshStandardMaterial({map:tex(260,300,g=>{g.fillStyle=i%5==3?'#f0d678':'#e9e1cd';g.fillRect(0,0,260,300);g.fillStyle='#23201c';g.fillRect(16,40,228,110);g.fillStyle='#e9e1cd';g.font='bold 40px monospace';g.fillText(e.cat.slice(0,9),24,105);g.fillStyle='#111';g.font='bold 30px monospace';g.fillText(e.id,16,30);g.font='19px monospace';let l='',yy=180;(e.title+' ').split(' ').forEach(w=>{if((l+w).length>20){g.fillText(l,16,yy);yy+=24;l=''}l+=w+' '});g.fillText(l,16,yy);g.fillStyle=e.status=='Verified'?'#087f8c':'#a35f00';g.fillText(e.status,16,284)})}),x,y,.05);
+m.rotation.z=(i%3-1)*.04;m.userData.e=e.id;hit.push(m);pos[e.id]=new THREE.Vector3(x,y+1.3,.2);add(new THREE.SphereGeometry(.12),new THREE.MeshStandardMaterial({color:e.status=='Verified'?'#00d5e8':'#f2b84b'}),x,y+1.3,.2)});
+const th=[];links().filter(l=>!hide[l.t]).forEach(l=>{const a=pos[l.a],b=pos[l.b],mid=a.clone().add(b).multiplyScalar(.5);mid.z+=.5;mid.y-=.3;const m=add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a,mid,b),30,.028,5),new THREE.MeshBasicMaterial({color:COL[l.t]}),0,0,0);m.userData.l=l;hit.push(m);th.push(m)});
+let ry=0,rx=0,d=Math.max(22,bh*1.5),down,moved;const el=R.domElement,ray=new THREE.Raycaster();
+el.onpointerdown=v=>{down=[v.clientX,v.clientY];moved=0;el.setPointerCapture(v.pointerId)};
+el.onpointermove=v=>{if(!down)return;const dx=v.clientX-down[0],dy=v.clientY-down[1];moved+=Math.abs(dx)+Math.abs(dy);ry=Math.max(-1,Math.min(1,ry-dx*.005));rx=Math.max(-.6,Math.min(.6,rx+dy*.005));down=[v.clientX,v.clientY]};
+el.onpointerup=v=>{down=null;if(moved>6)return;const r=el.getBoundingClientRect();ray.setFromCamera({x:(v.clientX-r.left)/r.width*2-1,y:-(v.clientY-r.top)/r.height*2+1},C);const o=ray.intersectObjects(hit)[0];if(!o)return;const u=o.object.userData;pick=u.e||`${u.l.a} ↔ ${u.l.b}: ${u.l.why} Type: ${NAME[u.l.t]}.`;hit.forEach(m=>{if(m.userData.e)m.scale.setScalar(u.e==m.userData.e||(u.l&&[u.l.a,u.l.b].includes(m.userData.e))?1.12:1)});$('#info').innerHTML=detail()};
+el.onwheel=v=>{v.preventDefault();d=Math.max(7,Math.min(60,d+v.deltaY*.02))};
+let n=0;(function f(){n+=.012;th.forEach((m,i)=>m.geometry.setDrawRange(0,Math.floor(Math.min(1,Math.max(0,n-i*.03))*m.geometry.index.count/3)*3));C.position.set(Math.sin(ry)*d,Math.sin(rx)*d,Math.cos(ry)*Math.cos(rx)*d);C.lookAt(0,0,0);R.render(S,C);stop=requestAnimationFrame(f)})()}
+let DB={},cur='demo';try{DB=JSON.parse(localStorage.tx)}catch(e){}
+const DEMO={name:'The Meridian Files',id:'CMX-2026-001',desc:'A painting disappears from Meridian Art Gallery after an evening event. All records are synthetic.'};
+const save=()=>{DB[cur]={...(DB[cur]||DEMO),ev};try{localStorage.tx=JSON.stringify(DB)}catch(e){}};
+$('#start').onclick=()=>{$('#land').hidden=true;$('#app').hidden=false;$('nav').innerHTML='';$('main').innerHTML=`<h2>Select a case</h2><div class="grid"><div class="c" data-go="demo"><h3>The Meridian Files</h3>Demo case, 12 records</div><div class="c" data-go="new"><h3>New case</h3>Start empty</div><div class="c" data-go="old"><h3>Saved case</h3>Continue where you left off</div></div><p class="mu">How it works: add evidence, check the threads, compare explanations, export the report.</p>`};
+document.addEventListener('click',v=>{const t=v.target.closest('button,[data-e],[data-go]');if(!t)return;const d=t.dataset;
+if(d.go){if(d.go=='demo'){cur='demo';ev=DB.demo?DB.demo.ev:SEED;save();view='Overview'}else view=d.go=='new'?'New case':'Archive'}else if(d.v){view=d.v;pick=null}else if(d.e){pick=d.e;view='Evidence lab'}else if(d.t)hide[d.t]=!hide[d.t];else if(t.id=='demo'){cur='demo';delete DB.demo;ev=SEED;save()}else if(t.id=='two')two=!two;else if(t.id=='reset'){}
+else if(t.id=='gen'){$('#nar').innerHTML=narrative();return}else if(t.id=='go'){$('#ans').textContent=ask($('#q').value);return}
+else if(t.id=='json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({evidence:ev,links:links(),hypotheses:score(),notice:'Human review required'},null,2)],{type:'application/json'}));a.download='sherlock-x-report.json';a.click();return}
+else if(t.id=='add'){const doc=$('#doc').value.trim();if(!doc){$('#pre').textContent='Enter or upload document text first.';return}const id='E-'+String(Math.max(0,...ev.map(e=>+e.id.slice(2)))+1).padStart(2,'0');ev=[...ev,{id,title:$('#ti').value||'Untitled record',cat:$('#cat').value,hash:'',log:[new Date().toISOString()+' added by investigator'],time:$('#tm').value,status:'Unverified',doc,w:[1,2,3].map(i=>+$('#w'+i).value)}];pick=id;save();const rec=ev[ev.length-1],src=FB&&FB.text==doc?FB.buf:new TextEncoder().encode(doc);FB=null;crypto.subtle.digest('SHA-256',src).then(x=>{rec.hash=[...new Uint8Array(x)].map(b=>b.toString(16).padStart(2,'0')).join('');save();render()})}else return;render();scrollTo(0,0)});
+document.addEventListener('input',v=>{if(v.target.id=='doc')$('#pre').textContent='Entities found: '+(ents({doc:v.target.value}).join(', ')||'none')});
+document.addEventListener('change',async v=>{const f=v.target.id=='file'&&v.target.files[0];if(f){$('#pre').textContent='Extracting...';try{$('#doc').value=await read(f);FB={text:$('#doc').value.trim(),buf:await f.arrayBuffer()}}catch(e){$('#pre').textContent='Could not read this file. Type the text instead.';return}$('#ti').value=f.name;$('#pre').textContent='Review before accepting. Entities found: '+(ents({doc:$('#doc').value}).join(', ')||'none')}});
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js"></script>
+<script>
+let FB=null;
+async function read(f){const n=f.name.toLowerCase();
+if(n.endsWith('.pdf')){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const p=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let s='';for(let i=1;i<=p.numPages;i++)s+=(await(await p.getPage(i)).getTextContent()).items.map(x=>x.str).join(' ')+'\n';return s}
+if(n.endsWith('.docx'))return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+if(/\.(png|jpe?g)$/.test(n))return(await Tesseract.recognize(f,'eng')).data.text;
+return f.text()}
+V['New case']=()=>`<div class="c"><h2>New investigation</h2>${[['name','Case name'],['id','Case ID'],['desc','Incident description and initial observations'],['loc','Location'],['date','Relevant dates']].map(([k,l])=>`<input type="text" id="n-${k}" placeholder="${l}">`).join('')}<button id="mk">Save case</button></div>`;
+V.Archive=()=>'<h2>Case archive</h2>'+(Object.entries(DB).map(([k,c])=>`<div class="c"><b>${esc(c.name)}</b> ${esc(c.id)}, ${c.ev.length} records <button data-open="${k}">Open</button> <button data-ren="${k}">Rename to text below</button></div>`).join('')||'<p>No saved cases yet.</p>')+'<input type="text" id="rn" placeholder="New case name">';
+document.addEventListener('click',async v=>{const t=v.target.closest('button');if(!t)return;
+if(t.id=='mk'){const g=k=>$('#n-'+k).value.trim();if(!g('name'))return $('#n-name').focus();cur='c'+Date.now();DB[cur]={name:g('name'),id:g('id')||cur,desc:g('desc'),loc:g('loc'),date:g('date')};ev=[];save();view='Evidence lab';render()}
+if(t.dataset.open){cur=t.dataset.open;ev=DB[cur].ev;view='Overview';render()}
+if(t.dataset.ren&&$('#rn').value.trim()){DB[t.dataset.ren].name=$('#rn').value.trim();try{localStorage.tx=JSON.stringify(DB)}catch(e){}render()}
+if(t.id=='ai'){const o=$('#nar');o.textContent='Requesting...';try{const r=await fetch('/api/analyze',{method:'POST',body:JSON.stringify({evidence:ev.map(e=>({id:e.id,status:e.status,time:e.time,text:e.doc}))})}),j=await r.json();if(!r.ok)throw Error(j.error);o.innerHTML='<div class="c" style="white-space:pre-wrap">'+esc(j.text)+'</div>'}catch(e){o.innerHTML='<p class="am">Groq not used: '+esc(e.message)+'. Showing the rule-based narrative.</p>'+narrative()}}});
+</script><style>
+#app:not([hidden]){display:grid;grid-template-columns:220px minmax(0,1fr)}
+#app nav{flex-direction:column;align-items:stretch;justify-content:flex-start;border:0;border-right:2px solid var(--red);min-height:100vh;counter-reset:n;background:#0b0e15}
+#app nav b{font:700 28px Oswald;color:var(--red);padding:6px}
+#app nav button{text-align:left;border-color:transparent;background:none;counter-increment:n}
+#app nav button:before{content:"0" counter(n);display:inline-block;width:34px;color:var(--mu)}
+#app nav button.on{background:#e5394630;border-color:var(--red)}
+#app main{max-width:none;width:100%}
+.p{background:linear-gradient(160deg,#121826,#0b0e15);border:1px solid #e5394666;border-radius:8px;padding:14px;margin-bottom:12px;box-shadow:inset 0 0 30px #00d5e810}
+.p h3{margin:0 0 8px}.hd h2{font-size:46px;margin:0;text-shadow:0 0 14px #00d5e8}
+#dz{display:grid;grid-template-columns:1fr 220px;gap:14px}
+#dz label.drop{display:block;text-align:center;border:2px dashed #667;padding:26px;cursor:pointer}
+#dz button{display:block;width:100%;margin:4px 0;border-radius:14px}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.row{display:grid;grid-template-columns:52px 46px 1fr 110px 130px 90px;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #222a3a;cursor:pointer}
+.row:hover{background:#e5394618}.th{height:38px;border:1px solid #00d5e855;text-align:center;font-size:22px;line-height:36px;background:#101a28}
+.tag{border:1px solid currentColor;border-radius:10px;text-align:center;font-size:12px}
+.ring{width:130px;height:130px;border-radius:50%;margin:auto;display:grid;place-items:center;font:700 30px Oswald}
+.ring span{background:#0b0e15;width:104px;height:104px;border-radius:50%;display:grid;place-items:center}
+@media(max-width:850px){#app:not([hidden]),.two,#dz{grid-template-columns:1fr}#app nav{min-height:0;flex-direction:row}.row{grid-template-columns:46px 1fr 90px}.row .th,.row .x{display:none}}
+</style>
+<script>
+const CATS=["Witness","Medical","Forensic","Fingerprint","CCTV","Communication","Access log","Physical evidence","Inventory","Location","Security","Other"];
+const ICON={Witness:'👤',CCTV:'📹','Access log':'🔑',Medical:'✚',Forensic:'🔬',Fingerprint:'☝',Communication:'💬',Inventory:'📦',Location:'📍',Security:'🚨'};
+const opts=CATS.map(c=>`<option>${c}</option>`).join('');
+V['Evidence lab']=()=>{const pct=ev.length?Math.round(100*ev.filter(e=>e.status=='Verified').length/ev.length):0,L=links(),sel=ev.find(e=>e.id==pick)||ev[ev.length-1],found=sel?ents(sel):[],mine=ev.filter(e=>e.log).slice(-3).reverse();
+return `<div class="p hd"><h2>⚗ EVIDENCE LAB</h2>Upload. Extract. Connect.</div>
+<div class="p" id="dz"><div><label class="drop">☁<br><b>Drag and drop your evidence here</b><br><span class="mu">or click to browse: PDF, DOCX, TXT, CSV, JSON, JPG, PNG</span><input type="file" id="file" hidden accept=".txt,.csv,.json,.pdf,.docx,.png,.jpg,.jpeg"></label>
+<details id="man"><summary>Review or type the record</summary><input type="text" id="ti" placeholder="Title"><input type="text" id="tm" placeholder="YYYY-MM-DD HH:MM"><textarea id="doc" rows="4" placeholder="Document text"></textarea><select id="cat">${opts}</select> ${[1,2,3].map(i=>`H${i} <select id="w${i}"><option value="0">neutral</option><option value="1">supports</option><option value="-1">contradicts</option></select> `).join('')}<p id="pre" class="cy"></p><button id="add">Accept as unverified</button></details></div>
+<div><b>Quick add</b>${['Witness','CCTV','Forensic','Medical'].map(c=>`<button data-q="${c}">${ICON[c]} ${c}</button>`).join('')}</div></div>
+${pick?detail():''}
+<div class="two"><div class="p"><h3>Evidence library (${ev.length} items)</h3><input type="text" id="find" placeholder="Search evidence"><select id="only"><option value="">All categories</option>${opts}</select><div style="max-height:380px;overflow:auto">${ev.map(e=>`<div class="row" data-e="${e.id}" data-c="${esc(e.cat)}"><div class="th">${ICON[e.cat]||'📄'}</div><b>${e.id}</b><div>${esc(e.title)}<br><span class="mu">${esc(e.doc.slice(0,44))}…</span></div><span class="tag cy x">${esc(e.cat)}</span><span class="x">${esc(e.time)}</span><span class="tag ${e.status=='Verified'?'cy':'am'}">${e.status}</span></div>`).join('')}</div></div>
+<div><div class="p"><h3>Case status</h3><div class="ring" style="background:conic-gradient(var(--cy) ${pct}%,#222a3a 0)"><span>${pct}%</span></div><p style="text-align:center">records verified</p>✓ ${L.length} relationships mapped<br>✓ ${L.filter(l=>l.t=='amb').length} unresolved contradictions</div>
+<div class="p"><h3>Extraction preview ${sel?sel.id:''}</h3>${found.map(x=>`<span class="tag cy">&nbsp;${x}&nbsp;</span> `).join('')||'<span class="mu">No known entities found.</span>'}</div></div></div>
+<div class="two"><div class="p"><h3>Recent activity</h3>${mine.map(e=>`<p>${e.id} added: ${esc(e.title)}</p>`).join('')||'<p class="mu">No uploads yet in this case.</p>'}<svg viewBox="0 0 400 120" width="100%" fill="none" stroke="#00d5e8" aria-hidden="true"><path d="M60 80L200 115L340 80L200 45ZM60 80V45L200 80L340 45V80M60 45L200 10L340 45M200 80V115M95 54V88M130 63V97M165 72V106M235 72V106M270 63V97M305 54V88"/><circle cx="130" cy="75" r="5" fill="#e53946"/><circle cx="270" cy="70" r="5" fill="#e53946"/></svg></div>
+<div class="p"><h3>🤖 MATRIX AI</h3><p class="mu">Searches this case's records.</p><input type="text" id="q" placeholder="Ask about this case"><button id="go">Ask</button><p id="ans"></p></div></div>`};
+function filter(){const q=$('#find').value.toLowerCase(),c=$('#only').value;document.querySelectorAll('.row').forEach(r=>r.hidden=!(r.textContent.toLowerCase().includes(q)&&(!c||r.dataset.c==c)))}
+document.addEventListener('input',e=>{if(e.target.id=='find'||e.target.id=='only')filter()});
+document.addEventListener('change',e=>{if(e.target.id=='file')$('#man').open=true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){$('#man').open=true;$('#cat').value=b.dataset.q;$('#ti').focus()}});
+for(const n of ['dragover','drop'])document.addEventListener(n,e=>{if(!e.target.closest('#dz'))return;e.preventDefault();if(n=='drop'&&e.dataTransfer.files.length){const i=$('#file');i.files=e.dataTransfer.files;i.dispatchEvent(new Event('change',{bubbles:true}))}});
+</script><link rel="stylesheet" href="detective.css">
+<script src="detective.js"></script>
+</body></html>

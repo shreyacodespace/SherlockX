@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-03
+Title: Building access log
+Category: Access log
+Time: 2026-03-14 21:30
+Status: Verified
+
+Authorized badge of Staff S-07 opened the Service Door at 21:30.

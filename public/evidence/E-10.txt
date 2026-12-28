@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-10
+Title: Parking record
+Category: Location
+Time: 2026-03-14 21:50
+Status: Unverified
+
+An authorized vehicle left the Loading Bay at 21:50. Driver not recorded.

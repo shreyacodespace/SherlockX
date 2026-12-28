@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-09
+Title: Alarm report
+Category: Security
+Time: 2026-03-14 21:45
+Status: Verified
+
+Service Door alarm log shows no forced entry and no alarm between 20:00 and 23:00.

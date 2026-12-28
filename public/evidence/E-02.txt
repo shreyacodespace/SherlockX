@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-02
+Title: CCTV interruption summary
+Category: CCTV
+Time: 2026-03-14 21:32
+Status: Verified
+
+Camera C-4 covering the East Corridor recorded no frames from 21:32 to 21:38. Cause not established.

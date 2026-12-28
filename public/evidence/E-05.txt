@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-05
+Title: Fibre comparison
+Category: Forensic
+Time: 2026-03-16 12:00
+Status: Inconclusive
+
+A blue fibre on the Painting Frame is consistent with trolley padding, and with many common textiles.

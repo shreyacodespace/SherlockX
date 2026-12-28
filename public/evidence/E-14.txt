@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-14
+Title: Staff duty roster
+Category: Other
+Time: 2026-03-14 09:00
+Status: Verified
+
+S-07 rostered 18:00 to 23:00. S-03 rostered 14:00 to 20:00.

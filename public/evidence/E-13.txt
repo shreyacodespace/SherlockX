@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-13
+Title: Environmental observation
+Category: Other
+Time: 2026-03-14 21:00
+Status: Verified
+
+Heavy rain was recorded near the Loading Bay from 21:00 to 22:00.

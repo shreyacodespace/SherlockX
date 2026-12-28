@@ -1,0 +1,29 @@
+body{background:#0d0a10}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+#land{background:linear-gradient(90deg,#0d0a10d9,#0d0a1066 55%,transparent)}
+#app main{background:#0d0a10a6;min-height:100vh}
+body.ov #app main{background:none;padding:5vh 3vw}
+.c,.p{background:#17121ad9;border-color:#6b4a3a88;backdrop-filter:blur(6px)}
+#app nav{background:linear-gradient(#170d10f2,#241015e6)!important}
+#app nav button{border-radius:10px;padding:10px 8px}
+#app nav button:after{float:right;filter:sepia(1)}
+[data-v="Overview"]:after{content:"🏠"}[data-v="Evidence lab"]:after{content:"⚗️"}[data-v="Evidence wall"]:after{content:"🧱"}[data-v="Hypotheses"]:after{content:"💡"}[data-v="Timeline"]:after{content:"🕒"}[data-v="Report"]:after{content:"📄"}[data-v="Ask X"]:after{content:"❓"}[data-v="New case"]:after{content:"📁"}[data-v="Archive"]:after{content:"🗄️"}#demo:after{content:"🔄"}
+.note{position:relative;max-width:660px;background:linear-gradient(135deg,#efdcbc,#d8bd93);color:#1d1410;padding:22px 30px;margin:0 0 26px;transform:rotate(-1deg);box-shadow:0 12px 30px #000a}
+.note:before{content:"";position:absolute;top:-8px;left:14px;width:17px;height:17px;border-radius:50%;background:#c0272f;box-shadow:2px 4px 5px #0008}
+.note h2{font:700 clamp(32px,4vw,52px)/1.1 'Playfair Display',Georgia,serif;margin:0;padding-right:110px}
+.note h3{margin:2px 0 14px;color:#a1232b;font:700 24px 'Playfair Display',Georgia,serif}
+.note p{margin:0;font-weight:700;border-top:1px solid #7a5a3a66;padding-top:12px}
+.stamp{position:absolute;right:20px;top:24px;transform:rotate(8deg);border:3px double #a1232b;color:#a1232b;padding:4px 10px;text-align:center;font:700 22px/1.15 Oswald,sans-serif}
+.stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));max-width:900px}
+.stat{display:flex;gap:18px;align-items:center;padding:18px 22px;border:2px solid var(--k);border-radius:8px;background:#140f16cc;box-shadow:0 0 18px color-mix(in srgb,var(--k) 45%,transparent),inset 0 0 30px color-mix(in srgb,var(--k) 18%,transparent)}
+.stat.am{--k:#e0a043}.stat.bl{--k:#4a90e2}.stat.rd{--k:#e5484d}
+.stat i{font-style:normal;font-size:40px}.stat b{display:block;font:700 40px/1.1 Oswald,sans-serif}
+@media(max-width:850px){#app nav{flex-wrap:wrap}.note h2{padding-right:0}.stamp{position:static;display:inline-block;float:right}}
+@media print{#scene{display:none}#app main{background:none}}
+#app nav button:before{content:counter(n,decimal-leading-zero)!important}
+/* Report, Archive, New case: keep content to the left so the art shows */
+body.art2:not(.ov) #app main{background:linear-gradient(90deg,#120a0ef0,#120a0ec4 55%,#120a0e26);padding:4vh 3vw}
+body.art2:not(.ov) main>*{max-width:680px}
+body.art2 main input[type=text]{background:#171015e6;border-radius:8px}
+@media(max-width:850px){body.art2:not(.ov) #app main{background:#120a0ed9}}
+@media print{body.art2:not(.ov) #app main{background:none}body.art2 main>*{max-width:none}}

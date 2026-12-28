@@ -1,0 +1,8 @@
+SYNTHETIC RECORD
+ID: E-07
+Title: Inventory status record
+Category: Inventory
+Time: 2026-03-14 18:00
+Status: Verified
+
+The Painting was verified present in Gallery B at 18:00.
